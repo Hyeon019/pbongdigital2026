@@ -1,0 +1,2604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[디지털 배움터] 2026</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+    /* =========================================================
+       1. 디자인 값 (색 · 글꼴 · 간격) — 여기만 바꾸면 전체가 바뀜
+       ========================================================= */
+    :root {
+        --ink: #1B1F3B;          /* 기본 글자색 (거의 검정에 가까운 남색) */
+        --muted: #4A5068;        /* 보조 설명 글자색 */
+        --paper: #FFFFFF;        /* 페이지 바탕 */
+        --surface: #F3F5F9;      /* 카드 바탕 */
+        --line: #C9CFDA;         /* 옅은 테두리 */
+        --primary: #0B5CAD;      /* 가장 중요한 버튼 ("다음") */
+        --primary-soft: #E3EEFA; /* 연한 파랑 */
+        --sky: #35C7F7;          /* 하늘색 (원래 쓰던 색) */
+        --mark: #FFE14D;         /* 형광펜 노랑: "여기를 누르세요" 표시 */
+        --danger: #C92A2A;       /* 빨강: 주의, 화살표 */
+        --danger-soft: #FDECEC;
+        --safe: #2B8A3E;         /* 초록: 안전, 정답 */
+        --safe-soft: #E6F4EA;
+        --bw: 2px;               /* 테두리 두께 */
+        --radius: 14px;          /* 모서리 둥글기 */
+        --gap-sm: 8px;
+        --gap-md: 16px;
+        --gap-lg: 24px;
+        --gap-xl: 40px;
+        --font-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        --font-title: "Black Han Sans", "Noto Sans KR", sans-serif;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    /* 글자 크기 기준값. JS가 18 / 21 / 24px로 바꿔 줌 */
+    html {
+        font-size: 18px;
+    }
+
+    body {
+        margin: 0;
+        font-family: var(--font-body);
+        color: var(--ink);
+        background-color: var(--paper);
+        line-height: 1.7;
+        word-break: keep-all;          /* 한글이 단어 중간에서 끊기지 않게 */
+        overflow-wrap: break-word;     /* 그래도 너무 긴 글자는 넘치지 않게 */
+    }
+
+    h1, h2 {
+        font-family: var(--font-title);
+        font-weight: 400;
+        line-height: 1.3;
+        margin: 0;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    button {
+        font-family: inherit;
+        color: var(--ink);
+        cursor: pointer;
+    }
+
+    /* 키보드(Tab)로 움직일 때 지금 위치를 두꺼운 테두리로 표시 */
+    button:focus-visible, a:focus-visible {
+        outline: 4px solid var(--danger);
+        outline-offset: 3px;
+    }
+
+    /* 제목으로 자동 이동했을 때는 테두리를 그리지 않음 */
+    [tabindex="-1"]:focus {
+        outline: none;
+    }
+
+    /* 화면에는 안 보이고 화면 낭독기만 읽는 글 */
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    /* "본문으로 바로 가기": Tab을 누르면 처음에 나타남 */
+    .skip-link {
+        position: absolute;
+        left: var(--gap-md);
+        top: -100px;
+        z-index: 100;
+        padding: 12px 20px;
+        font-weight: 700;
+        color: var(--ink);
+        background-color: var(--mark);
+        border: var(--bw) solid var(--ink);
+        border-radius: 10px;
+    }
+
+    .skip-link:focus {
+        top: var(--gap-md);
+    }
+
+    .container {
+        width: 100%;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 var(--gap-md);
+    }
+
+    /* =========================================================
+       2. 맨 위 머리줄 (화면을 내려도 붙어 있음)
+       ========================================================= */
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background-color: var(--paper);
+        border-bottom: var(--bw) solid var(--ink);
+    }
+
+    .header-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--gap-sm);
+        min-height: 68px;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 4px 8px 4px 0;
+        font-size: 1.15rem;
+        font-weight: 900;
+        white-space: nowrap;
+        background: none;
+        border: none;
+    }
+
+    .brand svg {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+    }
+
+    /* 보기 설정 줄 (글자 크기, 진하게 보기) */
+    .settings {
+        background-color: var(--surface);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .settings-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--gap-sm) var(--gap-md);
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .setting-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--gap-sm);
+    }
+
+    .setting-label {
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .seg {
+        display: flex;
+        border: var(--bw) solid var(--ink);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .seg button {
+        min-height: 48px;
+        min-width: 56px;
+        padding: 4px 12px;
+        font-weight: 700;
+        background-color: var(--paper);
+        border: none;
+        border-right: var(--bw) solid var(--ink);
+    }
+
+    .seg button:last-child {
+        border-right: none;
+    }
+
+    .size-btn[data-size="18"] { font-size: 0.85rem; }
+    .size-btn[data-size="21"] { font-size: 1rem; }
+    .size-btn[data-size="24"] { font-size: 1.15rem; }
+
+    /* 지금 켜져 있는 설정은 파란 바탕 + 흰 글자 */
+    .seg button[aria-pressed="true"] {
+        color: #FFFFFF;
+        background-color: var(--primary);
+    }
+
+    /* =========================================================
+       3. 처음 화면
+       ========================================================= */
+    main {
+        padding-top: var(--gap-lg);
+        padding-bottom: var(--gap-xl);
+    }
+
+    .hero {
+        padding: var(--gap-md) 0 var(--gap-lg);
+    }
+
+    .hero-note {
+        display: inline-block;
+        margin-bottom: var(--gap-md);
+        padding: 4px 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        background-color: var(--primary-soft);
+        border: 1px solid var(--primary);
+        border-radius: 10px;
+    }
+
+    .hero h1 {
+        font-size: 2.1rem;
+    }
+
+    /* 제목 일부에 형광펜을 칠한 느낌 */
+    .hero h1 .hl {
+        background: linear-gradient(transparent 58%, var(--mark) 58%);
+    }
+
+    .hero-sub {
+        margin-top: var(--gap-md);
+        font-size: 1.1rem;
+        color: var(--muted);
+    }
+
+    .topics {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--gap-md);
+    }
+
+    .topic-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--gap-md);
+        width: 100%;
+        min-height: 112px;
+        padding: var(--gap-md) var(--gap-lg) var(--gap-md) var(--gap-md);
+        text-align: left;
+        background-color: var(--paper);
+        border: var(--bw) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: 0 5px 0 var(--ink);       /* 아래쪽 그림자: 눌리는 버튼처럼 보이게 */
+        transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
+    }
+
+    .topic-card:hover {
+        background-color: #FFF8D1;
+    }
+
+    /* 누르는 순간 실제로 눌리는 느낌 */
+    .topic-card:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .topic-icon {
+        width: 72px;
+        height: 72px;
+        flex-shrink: 0;
+        padding: 8px;
+        background-color: var(--surface);
+        border-radius: 16px;
+    }
+
+    .topic-text {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .topic-title {
+        font-size: 1.3rem;
+        font-weight: 900;
+        line-height: 1.4;
+    }
+
+    .topic-desc {
+        font-size: 0.95rem;
+        color: var(--muted);
+    }
+
+    .topic-meta {
+        margin-top: 4px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .topic-arrow {
+        font-size: 1.6rem;
+        font-weight: 900;
+    }
+
+    .howto {
+        margin-top: var(--gap-xl);
+        padding: var(--gap-lg);
+        background-color: var(--surface);
+        border-radius: var(--radius);
+    }
+
+    .howto h2 {
+        font-size: 1.4rem;
+        margin-bottom: var(--gap-md);
+    }
+
+    .howto ol {
+        display: grid;
+        gap: var(--gap-md);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .howto li {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--gap-md);
+        font-size: 1.05rem;
+    }
+
+    .howto .num {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        font-weight: 900;
+        background-color: var(--mark);
+        border: var(--bw) solid var(--ink);
+        border-radius: 50%;
+    }
+
+    .site-footer {
+        margin-top: var(--gap-xl);
+        padding: var(--gap-lg) 0 var(--gap-sm);
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+    }
+
+    /* =========================================================
+       4. 배우기 화면
+       ========================================================= */
+    .lesson-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--gap-md);
+        margin-bottom: var(--gap-md);
+    }
+
+    .back-btn {
+        min-height: 52px;
+        padding: 6px 18px;
+        font-size: 1rem;
+        font-weight: 700;
+        background-color: var(--paper);
+        border: var(--bw) solid var(--ink);
+        border-radius: 10px;
+    }
+
+    .progress {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .progress-label {
+        font-size: 1rem;
+        font-weight: 900;
+    }
+
+    .dots {
+        display: flex;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .dots li {
+        width: 14px;
+        height: 14px;
+        background-color: var(--paper);
+        border: var(--bw) solid var(--ink);
+        border-radius: 50%;
+    }
+
+    .dots li.passed {
+        background-color: var(--ink);
+    }
+
+    .dots li.now {
+        width: 30px;
+        background-color: var(--mark);
+        border-radius: 999px;
+    }
+
+    .lesson-title {
+        font-size: 1.7rem;
+        margin-bottom: var(--gap-md);
+    }
+
+    .step {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--gap-lg);
+        padding: var(--gap-md);
+        background-color: var(--surface);
+        border: var(--bw) solid var(--ink);
+        border-radius: var(--radius);
+    }
+
+    .illust {
+        display: block;
+        width: 100%;
+        height: auto;
+        background-color: #FFFFFF;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+    }
+
+    .illust text {
+        font-family: var(--font-body);
+    }
+
+    .step-badge {
+        display: inline-block;
+        padding: 2px 14px;
+        font-size: 0.9rem;
+        font-weight: 900;
+        background-color: var(--mark);
+        border: var(--bw) solid var(--ink);
+        border-radius: 999px;
+    }
+
+    .step-text {
+        margin-top: 12px;
+        font-size: 1.35rem;
+        font-weight: 900;
+        line-height: 1.5;
+    }
+
+    .step-tip {
+        margin-top: 12px;
+        padding: 12px 14px;
+        font-size: 1rem;
+        background-color: var(--paper);
+        border-left: 6px solid var(--sky);
+        border-radius: 0;
+    }
+
+    .lesson-actions {
+        margin-top: var(--gap-md);
+    }
+
+    .speak-btn {
+        width: 100%;
+        min-height: 56px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        background-color: var(--paper);
+        border: var(--bw) solid var(--ink);
+        border-radius: 12px;
+    }
+
+    .speak-btn.speaking {
+        background-color: var(--mark);
+    }
+
+    .nav {
+        display: grid;
+        grid-template-columns: 1fr 1.6fr;   /* "다음"을 더 크게 */
+        gap: var(--gap-md);
+        margin-top: var(--gap-md);
+    }
+
+    .prev-btn, .next-btn {
+        min-height: 72px;
+        font-size: 1.25rem;
+        font-weight: 900;
+        border: var(--bw) solid var(--ink);
+        border-radius: 12px;
+        transition: transform 0.15s;
+    }
+
+    .prev-btn {
+        background-color: var(--paper);
+    }
+
+    .next-btn {
+        color: #FFFFFF;
+        background-color: var(--primary);
+    }
+
+    .prev-btn:active, .next-btn:active, .back-btn:active, .speak-btn:active {
+        transform: scale(0.97);
+    }
+
+    /* 첫 단계에서는 "이전"을 흐리게 */
+    .prev-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+
+    .key-hint {
+        margin-top: var(--gap-sm);
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--muted);
+    }
+
+    /* 그림 속 빨간 동그라미가 천천히 깜빡임 */
+    @media (prefers-reduced-motion: no-preference) {
+        .ring {
+            animation: blink 1.4s ease-in-out infinite;
+        }
+
+        .glow {
+            animation: glow 1.4s ease-in-out infinite;
+        }
+    }
+
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+    }
+
+    @keyframes glow {
+        0%, 100% { outline-color: var(--danger); }
+        50% { outline-color: transparent; }
+    }
+
+    /* =========================================================
+       5. 직접 해 보는 키오스크 (연습용)
+       ========================================================= */
+    .sim-guide {
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        font-weight: 900;
+        background-color: var(--mark);
+        border: var(--bw) solid var(--ink);
+        border-radius: 10px;
+    }
+
+    .sim-device {
+        max-width: 360px;
+        margin: 0 auto;
+        padding: 14px 14px 26px;
+        background-color: #1B1F3B;
+        border-radius: 20px;
+    }
+
+    .sim-screen {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 300px;
+        padding: 12px;
+        color: #1B1F3B;
+        background-color: #FFFFFF;
+        border-radius: 10px;
+    }
+
+    .sim-bar {
+        padding: 6px;
+        font-weight: 900;
+        text-align: center;
+        background-color: #35C7F7;
+        border-radius: 6px;
+    }
+
+    .sim-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .sim-screen button {
+        font-weight: 700;
+        color: #1B1F3B;
+        border: 2px solid #1B1F3B;
+        border-radius: 10px;
+    }
+
+    .sim-start {
+        flex: 1;
+        min-height: 260px;
+        font-size: 1.2rem;
+        background-color: var(--primary-soft);
+        border-style: dashed !important;
+    }
+
+    .sim-item {
+        min-height: 88px;
+        font-size: 1.05rem;
+        line-height: 1.4;
+        background-color: #FFFFFF;
+    }
+
+    .sim-item small {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 400;
+    }
+
+    .sim-line {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 4px;
+        font-size: 1.05rem;
+        border-bottom: 1px solid #C9CFDA;
+    }
+
+    .sim-total {
+        text-align: right;
+        font-weight: 900;
+    }
+
+    .sim-actions {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .sim-cancel {
+        min-height: 60px;
+        font-size: 1.05rem;
+        background-color: #FFFFFF;
+    }
+
+    .sim-pay {
+        min-height: 60px;
+        font-size: 1.1rem;
+        background-color: #FFE14D;
+    }
+
+    .sim-done-num {
+        margin: auto 0;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: 900;
+    }
+
+    .sim-done-num strong {
+        display: block;
+        font-family: var(--font-title);
+        font-size: 3rem;
+        font-weight: 400;
+        color: var(--primary);
+    }
+
+    .sim-again {
+        min-height: 56px;
+        font-size: 1.05rem;
+        background-color: #FFFFFF;
+    }
+
+    /* ----- 키오스크 아래쪽: 카드 투입구와 번호표 나오는 곳 ----- */
+    .kiosk-lower {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .reader, .printer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding-top: 8px;
+        background-color: #2A3050;
+        border-radius: 10px;
+    }
+
+    .part-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: center;
+        color: #FFFFFF;
+    }
+
+    /* 투입구 아래 공간. 위로 밀려 들어간 카드 부분은 안 보이게 잘라냄 */
+    .slot-wrap, .printer-wrap {
+        position: relative;
+        width: 100%;
+        height: 170px;
+        overflow: hidden;
+    }
+
+    /* 검은 투입구 (가로로 긴 틈) */
+    .slot-wrap::before, .printer-wrap::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 2;
+        width: 96px;
+        height: 10px;
+        margin-left: -48px;
+        background-color: #000000;
+        border-radius: 3px;
+    }
+
+    .printer-wrap::before {
+        width: 76px;
+        margin-left: -38px;
+    }
+
+    /* 카드: 세로로 세워 들고 있는 모습 */
+    .sim .card-obj {
+        position: absolute;
+        top: 40px;
+        left: 50%;
+        z-index: 1;
+        width: 80px;
+        height: 120px;
+        margin-left: -40px;
+        padding: 0;
+        background-color: #35C7F7;
+        border: 2px solid #FFFFFF;
+        border-radius: 8px;
+        transition: transform 0.9s ease;
+    }
+
+    /* 금색 IC칩 */
+    .card-obj .chip {
+        position: absolute;
+        top: 14px;
+        left: 12px;
+        width: 24px;
+        height: 18px;
+        background-color: #E0B84A;
+        border: 1px solid #8A6D1F;
+        border-radius: 3px;
+    }
+
+    .card-obj .card-name {
+        position: absolute;
+        bottom: 8px;
+        left: 0;
+        right: 0;
+        font-size: 0.7rem;
+        font-weight: 900;
+        text-align: center;
+        color: #1B1F3B;
+    }
+
+    /* 카드가 투입구에 꽂힌 상태: 위로 80px 밀려 들어감 */
+    .sim.card-in .card-obj {
+        transform: translateY(-80px);
+    }
+
+    /* 번호표: 처음엔 기계 안에 숨어 있다가 아래로 나옴 */
+    .ticket {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        width: 70px;
+        margin-left: -35px;
+        padding: 8px 4px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: center;
+        color: #1B1F3B;
+        background-color: #FFFFFF;
+        border-radius: 0 0 4px 4px;
+        transform: translateY(-110%);
+        transition: transform 1.2s ease;
+    }
+
+    .ticket b {
+        display: block;
+        font-family: var(--font-title);
+        font-size: 1.7rem;
+        font-weight: 400;
+    }
+
+    .sim.printed .ticket {
+        transform: translateY(0);
+    }
+
+    /* 결제 화면의 아래 화살표, 결제 중 막대 */
+    .down-arrow {
+        display: block;
+        margin-top: auto;
+        font-size: 2.4rem;
+        font-weight: 900;
+        line-height: 1;
+        text-align: center;
+        color: #C92A2A;
+    }
+
+    .chip-tip {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        background-color: #FFF4C2;
+        border-radius: 8px;
+    }
+
+    .pay-bar {
+        height: 16px;
+        overflow: hidden;
+        border: 2px solid #1B1F3B;
+        border-radius: 8px;
+    }
+
+    .pay-bar span {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background-color: #0B5CAD;
+    }
+
+    .warn-text {
+        font-weight: 900;
+        text-align: center;
+        color: #C92A2A;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .down-arrow {
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        /* "결제 중" 화면이 보이는 순간부터 막대가 2.5초 동안 차오름 */
+        .sim-screen[data-sim="processing"]:not(.hidden) .pay-bar span {
+            animation: fill 2.5s linear forwards;
+        }
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(8px); }
+    }
+
+    @keyframes fill {
+        from { width: 0; }
+        to { width: 100%; }
+    }
+
+    /* 지금 눌러야 할 버튼에 빨간 테두리 */
+    .glow {
+        outline: 4px solid var(--danger);
+        outline-offset: 3px;
+    }
+
+    /* =========================================================
+       6. 연습 문제 (보이스피싱)
+       ========================================================= */
+    .quiz-count {
+        font-weight: 900;
+        color: var(--primary);
+    }
+
+    .quiz-phone {
+        margin-top: 10px;
+        padding: 14px;
+        background-color: #FFFFFF;
+        border: var(--bw) solid var(--ink);
+        border-radius: 16px;
+    }
+
+    .quiz-from {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--muted);
+    }
+
+    .quiz-bubble {
+        margin-top: 6px;
+        padding: 12px 14px;
+        font-size: 1.1rem;
+        background-color: var(--surface);
+        border-radius: 4px 16px 16px 16px;
+    }
+
+    .quiz-choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--gap-md);
+        margin-top: var(--gap-md);
+    }
+
+    .quiz-btn {
+        min-height: 68px;
+        font-size: 1.15rem;
+        font-weight: 900;
+        border: var(--bw) solid var(--ink);
+        border-radius: 12px;
+    }
+
+    .quiz-btn[data-answer="safe"] {
+        background-color: var(--safe-soft);
+    }
+
+    .quiz-btn[data-answer="danger"] {
+        background-color: var(--danger-soft);
+    }
+
+    .feedback {
+        margin-top: var(--gap-md);
+        padding: 12px 14px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        border: var(--bw) solid;
+        border-radius: 10px;
+    }
+
+    .feedback.good {
+        background-color: var(--safe-soft);
+        border-color: var(--safe);
+    }
+
+    .feedback.retry {
+        background-color: #FFF4D6;
+        border-color: #B76E00;
+    }
+
+    .quiz-next {
+        width: 100%;
+        min-height: 60px;
+        margin-top: var(--gap-md);
+        font-size: 1.1rem;
+        font-weight: 900;
+        background-color: var(--paper);
+        border: var(--bw) solid var(--ink);
+        border-radius: 12px;
+    }
+
+    /* =========================================================
+       7. 휴대폰 모양 연습 화면 (카톡 · 뱅킹)
+       ========================================================= */
+    .phone {
+        max-width: 330px;
+        margin: 0 auto;
+        padding: 16px 12px 24px;
+        background-color: #1B1F3B;
+        border-radius: 30px;
+    }
+
+    .phone-screen {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 360px;
+        padding: 10px;
+        color: #1B1F3B;
+        background-color: #FFFFFF;
+        border-radius: 14px;
+    }
+
+    .phone-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 4px 8px;
+        font-weight: 900;
+        background-color: #35C7F7;
+        border-radius: 8px;
+    }
+
+    .phone-screen button {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #1B1F3B;
+        background-color: #FFFFFF;
+        border: 2px solid #1B1F3B;
+        border-radius: 10px;
+    }
+
+    .phone-bar .mini-back {
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 0.85rem;
+    }
+
+    .chat-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
+        padding: 8px 12px;
+        font-size: 1.05rem;
+        text-align: left;
+    }
+
+    .phone-screen .chat-row.other {
+        font-weight: 400;
+        border-color: #C9CFDA;
+    }
+
+    .avatar {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        background-color: #C9CFDA;
+        border-radius: 50%;
+    }
+
+    .avatar.me {
+        background-color: #0B5CAD;
+    }
+
+    .chat-log {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 8px;
+        padding: 4px;
+    }
+
+    .bubble {
+        max-width: 80%;
+        padding: 8px 12px;
+        font-size: 1rem;
+        border-radius: 12px;
+    }
+
+    .bubble.left {
+        align-self: flex-start;
+        background-color: #F3F5F9;
+    }
+
+    .bubble.right {
+        align-self: flex-end;
+        background-color: #FFE14D;
+    }
+
+    .bubble.photo-sent {
+        font-size: 3rem;
+        line-height: 1.2;
+    }
+
+    .phone-input {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px;
+        background-color: #F3F5F9;
+        border-radius: 12px;
+    }
+
+    .phone-screen .plus-btn {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        font-size: 1.6rem;
+        font-weight: 900;
+        background-color: #FFE14D;
+        border-radius: 50%;
+    }
+
+    .input-fake {
+        flex: 1;
+        padding: 10px 12px;
+        font-size: 0.95rem;
+        color: #4A5068;
+        background-color: #FFFFFF;
+        border-radius: 999px;
+    }
+
+    .menu-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .menu-grid button {
+        min-height: 76px;
+        font-size: 1rem;
+        line-height: 1.3;
+    }
+
+    .menu-grid .emoji {
+        display: block;
+        font-size: 1.6rem;
+    }
+
+    .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));   /* 칸이 화면 밖으로 밀려나지 않게 */
+        gap: 8px;
+    }
+
+    .phone-screen .photo {
+        min-height: 76px;
+        padding: 0;
+        font-size: 1.8rem;
+        background-color: #F3F5F9;
+        border-color: #C9CFDA;
+    }
+
+    /* 고른 사진: 파란 테두리 */
+    .phone-screen .photo.picked {
+        background-color: #E3EEFA;
+        border-color: #0B5CAD;
+        border-width: 4px;
+    }
+
+    /* 휴대폰 화면 안의 "보내기"도 노란색 (위의 흰 바탕 규칙보다 우선) */
+    .phone-screen .sim-pay {
+        background-color: #FFE14D;
+    }
+
+    .phone-screen .send-btn {
+        min-height: 60px;
+        margin-top: auto;
+        font-size: 1.1rem;
+        background-color: #FFE14D;
+    }
+
+    .phone-screen .again-btn {
+        min-height: 52px;
+    }
+
+    .bank-label {
+        font-size: 0.9rem;
+        color: #4A5068;
+    }
+
+    .bank-value {
+        font-size: 1.6rem;
+        font-weight: 900;
+        line-height: 1.3;
+    }
+
+    .bank-box {
+        padding: 10px 12px;
+        background-color: #F3F5F9;
+        border-radius: 10px;
+    }
+
+    .scene {
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        font-weight: 700;
+        background-color: var(--primary-soft);
+        border: var(--bw) solid var(--primary);
+        border-radius: 10px;
+    }
+
+    /* =========================================================
+       8. 마친 뒤 화면 ("잘하셨어요!")
+       ========================================================= */
+    .done-wrap {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: var(--gap-xl) var(--gap-md);
+        text-align: center;
+    }
+
+    .done-wrap svg {
+        width: 120px;
+        height: 120px;
+    }
+
+    .done-wrap h2 {
+        margin-top: var(--gap-md);
+        font-size: 2.2rem;
+    }
+
+    .done-wrap p {
+        margin-top: var(--gap-sm);
+        font-size: 1.15rem;
+    }
+
+    .done-actions {
+        display: grid;
+        gap: var(--gap-md);
+        margin-top: var(--gap-lg);
+    }
+
+    .done-actions button {
+        min-height: 68px;
+        font-size: 1.2rem;
+        font-weight: 900;
+        border: var(--bw) solid var(--ink);
+        border-radius: 12px;
+    }
+
+    .done-home {
+        color: #FFFFFF;
+        background-color: var(--primary);
+    }
+
+    .done-again {
+        background-color: var(--paper);
+    }
+
+    /* =========================================================
+       9. 넓은 화면(태블릿 · 컴퓨터)일 때만
+       ========================================================= */
+    @media (min-width: 820px) {
+        .hero h1 {
+            font-size: 2.6rem;
+        }
+
+        .topics {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .howto ol {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        /* 그림은 왼쪽, 설명은 오른쪽 */
+        .step {
+            grid-template-columns: 1.15fr 1fr;
+            align-items: center;
+            padding: var(--gap-lg);
+        }
+
+        .lesson-actions {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            align-items: start;
+            gap: var(--gap-md);
+        }
+
+        .lesson-actions .nav {
+            margin-top: 0;
+        }
+
+        .speak-btn {
+            min-height: 72px;
+        }
+    }
+
+    /* 아주 작은 휴대폰 */
+    @media (max-width: 360px) {
+        .hero h1 {
+            font-size: 1.7rem;
+        }
+
+        .topic-icon {
+            width: 56px;
+            height: 56px;
+        }
+    }
+
+    /* 휴대폰: 카드 안 글자 칸을 넓게 쓰도록 화살표를 숨김 */
+    @media (max-width: 480px) {
+        .topic-card {
+            padding-right: var(--gap-md);
+        }
+
+        .topic-arrow {
+            display: none;
+        }
+    }
+
+    /* "움직임 줄이기"를 켠 분께는 움직임을 모두 끔 */
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition: none !important;
+            animation: none !important;
+        }
+    }
+
+    /* 숨기기: 다른 규칙보다 항상 이기도록 맨 마지막 + !important */
+    .hidden {
+        display: none !important;
+    }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">본문으로 바로 가기</a>
+
+<!-- ===================== 머리줄 ===================== -->
+<header class="site-header">
+    <div class="container header-row">
+        <button class="brand" data-home aria-label="디지털 배움터 처음 화면으로">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+                <rect x="2" y="2" width="32" height="32" rx="9" fill="#FFE14D" stroke="#1B1F3B" stroke-width="2.5"/>
+                <polyline points="10,19 16,25 27,12" fill="none" stroke="#1B1F3B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            디지털 배움터
+        </button>
+    </div>
+</header>
+
+<!-- ===================== 보기 설정 ===================== -->
+<div class="settings">
+    <div class="container settings-row">
+        <div class="setting-group" role="group" aria-label="글자 크기">
+            <span class="setting-label">글자 크기</span>
+            <div class="seg">
+                <button class="size-btn" data-size="18" aria-pressed="true">보통</button>
+                <button class="size-btn" data-size="21" aria-pressed="false">크게</button>
+                <button class="size-btn" data-size="24" aria-pressed="false">아주 크게</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="main" class="container" tabindex="-1">
+
+<!-- 화면 낭독기에 "지금 몇 단계인지" 읽어 주는 곳 (눈에는 안 보임) -->
+<p class="sr-only" id="announcer" aria-live="polite"></p>
+
+<!-- ===================== 처음 화면 ===================== -->
+<section class="screen" id="home">
+    <div class="hero">
+        <span class="hero-note">공주 시내 어르신 14분의 이야기를 듣고 만들었어요</span>
+        <h1>천천히, <span class="hl">하나씩</span><br>따라 해 보세요</h1>
+        <p class="hero-sub">배우고 싶은 것을 하나 눌러 주세요. 시간 제한이 없고, 잘못 눌러도 괜찮아요.</p>
+    </div>
+
+    <div class="topics">
+        <button class="topic-card" data-lesson="kiosk">
+            <svg class="topic-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="16" y="4" width="32" height="56" rx="5" fill="#1B1F3B"/>
+                <rect x="20" y="9" width="24" height="30" rx="2" fill="#FFFFFF"/>
+                <rect x="23" y="13" width="8" height="8" rx="1" fill="#35C7F7"/>
+                <rect x="33" y="13" width="8" height="8" rx="1" fill="#35C7F7"/>
+                <rect x="23" y="29" width="18" height="6" rx="2" fill="#FFE14D"/>
+                <rect x="26" y="46" width="12" height="4" rx="1" fill="#000000"/>
+            </svg>
+            <span class="topic-text">
+                <span class="topic-title">키오스크로 주문하기</span>
+                <span class="topic-desc">카페·식당의 주문 기계</span>
+                <span class="topic-meta">4단계 + 직접 눌러 보기</span>
+            </span>
+            <span class="topic-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="topic-card" data-lesson="kakao">
+            <svg class="topic-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="17" y="3" width="30" height="58" rx="6" fill="#1B1F3B"/>
+                <rect x="21" y="9" width="22" height="44" rx="2" fill="#FFFFFF"/>
+                <rect x="24" y="14" width="16" height="12" rx="3" fill="#35C7F7"/>
+                <circle cx="29" cy="18" r="2" fill="#FFE14D"/>
+                <polygon points="25,25 31,20 35,23 39,19 39,25" fill="#2B8A3E"/>
+                <rect x="24" y="31" width="13" height="6" rx="3" fill="#FFE14D"/>
+                <rect x="27" y="40" width="13" height="6" rx="3" fill="#E3EEFA"/>
+            </svg>
+            <span class="topic-text">
+                <span class="topic-title">카톡으로 사진 보내기</span>
+                <span class="topic-desc">가족에게 사진 보내는 법</span>
+                <span class="topic-meta">4단계 + 직접 눌러 보기</span>
+            </span>
+            <span class="topic-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="topic-card" data-lesson="bank">
+            <svg class="topic-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="25" fill="#FFE14D" stroke="#1B1F3B" stroke-width="3"/>
+                <text x="32" y="42" text-anchor="middle" font-size="28" font-weight="900" fill="#1B1F3B">₩</text>
+            </svg>
+            <span class="topic-text">
+                <span class="topic-title">모바일 뱅킹 안전하게</span>
+                <span class="topic-desc">휴대폰으로 돈 보낼 때 확인할 것</span>
+                <span class="topic-meta">4단계 + 직접 확인해 보기</span>
+            </span>
+            <span class="topic-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="topic-card" data-lesson="phishing">
+            <svg class="topic-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M32 5 L54 13 V30 C54 44 44 53 32 59 C20 53 10 44 10 30 V13 Z" fill="#35C7F7" stroke="#1B1F3B" stroke-width="3"/>
+                <rect x="29" y="18" width="6" height="20" rx="2" fill="#1B1F3B"/>
+                <circle cx="32" cy="45" r="3.5" fill="#1B1F3B"/>
+            </svg>
+            <span class="topic-text">
+                <span class="topic-title">보이스피싱 구별하기</span>
+                <span class="topic-desc">수상한 문자·전화 알아보기</span>
+                <span class="topic-meta">4단계 + 연습 문제</span>
+            </span>
+            <span class="topic-arrow" aria-hidden="true">›</span>
+        </button>
+    </div>
+
+    <div class="howto">
+        <h2>이렇게 쓰세요</h2>
+        <ol>
+            <li><span class="num">1</span><span>위에서 배우고 싶은 것을 하나 누릅니다.</span></li>
+            <li><span class="num">2</span><span>그림 속 <b>노란 형광펜</b>과 <b>빨간 동그라미</b>가 누를 곳이에요.</span></li>
+            <li><span class="num">3</span><span>마지막에는 <b>직접 눌러 보는 연습</b>이 있어요. 틀려도 괜찮아요.</span></li>
+        </ol>
+    </div>
+
+    <footer class="site-footer">2026 공주사대부고 프로젝트 봉사활동</footer>
+</section>
+
+<!-- ===================== 배우기 1: 키오스크 ===================== -->
+<section class="screen lesson hidden" id="kiosk" data-title="키오스크로 주문하기">
+    <div class="lesson-head">
+        <button class="back-btn" data-home>◀ 처음 화면</button>
+        <div class="progress">
+            <span class="progress-label">1 / 5 단계</span>
+            <ol class="dots" aria-hidden="true"></ol>
+        </div>
+    </div>
+    <h2 class="lesson-title" tabindex="-1">키오스크로 주문하기</h2>
+
+    <div class="step">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="키오스크 화면 가운데에 빨간 동그라미가 있는 그림. 화면 아무 곳이나 누르면 됩니다.">
+            <rect x="80" y="8" width="160" height="224" rx="12" fill="#1B1F3B"/>
+            <rect x="92" y="20" width="136" height="150" rx="4" fill="#E3EEFA"/>
+            <rect x="104" y="62" width="112" height="44" fill="#FFE14D"/>
+            <text x="160" y="80" text-anchor="middle" font-size="14" font-weight="700">화면을 눌러</text>
+            <text x="160" y="100" text-anchor="middle" font-size="14" font-weight="700">주문하세요</text>
+            <circle class="ring" cx="160" cy="138" r="18" fill="none" stroke="#C92A2A" stroke-width="5"/>
+            <circle cx="160" cy="138" r="6" fill="#C92A2A"/>
+            <rect x="128" y="192" width="64" height="10" rx="3" fill="#000000"/>
+            <text x="160" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#FFE14D">아무 곳이나 톡!</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">1단계</span>
+            <p class="step-text">화면을 한 번 눌러서 시작합니다.</p>
+            <p class="step-tip">화면 아무 곳이나 눌러도 돼요. 뒤에 사람이 있어도 서두르지 않아도 괜찮아요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="메뉴 네 개 중 라떼에 노란 형광펜과 빨간 테두리가 있는 그림">
+            <rect x="80" y="8" width="160" height="224" rx="12" fill="#1B1F3B"/>
+            <rect x="92" y="20" width="136" height="150" rx="4" fill="#FFFFFF"/>
+            <rect x="92" y="20" width="136" height="24" fill="#35C7F7"/>
+            <text x="160" y="37" text-anchor="middle" font-size="12" font-weight="700">메뉴를 고르세요</text>
+            <rect x="100" y="52" width="56" height="50" rx="5" fill="#FFFFFF" stroke="#1B1F3B"/>
+            <text x="128" y="82" text-anchor="middle" font-size="13">커피</text>
+            <rect x="164" y="52" width="56" height="50" rx="5" fill="#FFE14D" stroke="#1B1F3B"/>
+            <text x="192" y="82" text-anchor="middle" font-size="13" font-weight="700">라떼</text>
+            <rect x="100" y="110" width="56" height="50" rx="5" fill="#FFFFFF" stroke="#1B1F3B"/>
+            <text x="128" y="140" text-anchor="middle" font-size="13">녹차</text>
+            <rect x="164" y="110" width="56" height="50" rx="5" fill="#FFFFFF" stroke="#1B1F3B"/>
+            <text x="192" y="140" text-anchor="middle" font-size="13">빵</text>
+            <rect class="ring" x="158" y="46" width="68" height="62" rx="9" fill="none" stroke="#C92A2A" stroke-width="5"/>
+            <line x1="302" y1="77" x2="244" y2="77" stroke="#C92A2A" stroke-width="5"/>
+            <polygon points="246,67 232,77 246,87" fill="#C92A2A"/>
+            <text x="278" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#C92A2A">여기!</text>
+            <rect x="128" y="192" width="64" height="10" rx="3" fill="#000000"/>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">2단계</span>
+            <p class="step-text">먹고 싶은 메뉴 그림을 누릅니다.</p>
+            <p class="step-tip">잘못 골랐으면 "취소"나 "X"를 누르면 지워져요. 이때는 아직 돈이 나가지 않아요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="장바구니 화면 맨 아래 노란 결제하기 버튼을 화살표가 가리키는 그림">
+            <rect x="80" y="8" width="160" height="224" rx="12" fill="#1B1F3B"/>
+            <rect x="92" y="20" width="136" height="150" rx="4" fill="#FFFFFF"/>
+            <rect x="92" y="20" width="136" height="24" fill="#35C7F7"/>
+            <text x="160" y="37" text-anchor="middle" font-size="12" font-weight="700">장바구니</text>
+            <text x="102" y="68" font-size="13">라떼 1잔</text>
+            <text x="218" y="68" text-anchor="end" font-size="13">4,500원</text>
+            <line x1="100" y1="80" x2="220" y2="80" stroke="#C9CFDA"/>
+            <text x="218" y="102" text-anchor="end" font-size="13" font-weight="700">합계 4,500원</text>
+            <rect x="100" y="124" width="120" height="36" rx="6" fill="#FFE14D" stroke="#1B1F3B"/>
+            <text x="160" y="148" text-anchor="middle" font-size="15" font-weight="700">결제하기</text>
+            <rect class="ring" x="94" y="118" width="132" height="48" rx="10" fill="none" stroke="#C92A2A" stroke-width="5"/>
+            <line x1="305" y1="142" x2="244" y2="142" stroke="#C92A2A" stroke-width="5"/>
+            <polygon points="246,132 232,142 246,152" fill="#C92A2A"/>
+            <text x="278" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#C92A2A">여기!</text>
+            <rect x="128" y="192" width="64" height="10" rx="3" fill="#000000"/>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">3단계</span>
+            <p class="step-text">화면 맨 아래, 색이 진한 "결제하기" 버튼을 누릅니다.</p>
+            <p class="step-tip">"다음", "주문하기"라고 쓰여 있기도 해요. 대부분 화면 맨 아래에 가장 크게 있어요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="금색 칩이 위로 오게 카드를 세워서 기계 아래쪽 투입구에 끝까지 꽂는 그림">
+            <rect x="80" y="8" width="160" height="224" rx="12" fill="#1B1F3B"/>
+            <rect x="92" y="20" width="136" height="96" rx="4" fill="#FFFFFF"/>
+            <text x="160" y="56" text-anchor="middle" font-size="14" font-weight="700">카드를</text>
+            <text x="160" y="78" text-anchor="middle" font-size="14" font-weight="700">꽂아 주세요</text>
+            <text x="160" y="104" text-anchor="middle" font-size="18" font-weight="700" fill="#C92A2A">↓</text>
+            <rect x="96" y="126" width="128" height="100" rx="6" fill="#2A3050"/>
+            <rect x="112" y="136" width="96" height="16" rx="4" fill="#FFE14D"/>
+            <rect x="118" y="140" width="84" height="8" rx="3" fill="#000000"/>
+            <rect x="138" y="148" width="44" height="66" rx="5" fill="#35C7F7" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="145" y="156" width="14" height="11" rx="2" fill="#E0B84A" stroke="#8A6D1F"/>
+            <rect class="ring" x="108" y="132" width="104" height="24" rx="6" fill="none" stroke="#C92A2A" stroke-width="4"/>
+            <line x1="268" y1="214" x2="268" y2="160" stroke="#C92A2A" stroke-width="5"/>
+            <polygon points="258,162 268,146 278,162" fill="#C92A2A"/>
+            <text x="268" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#C92A2A">끝까지</text>
+            <line x1="40" y1="162" x2="140" y2="162" stroke="#8A6D1F" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="40" y="152" text-anchor="middle" font-size="12" font-weight="700">금색 칩</text>
+            <text x="40" y="182" text-anchor="middle" font-size="12" font-weight="700">위로!</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">4단계</span>
+            <p class="step-text">금색 칩이 위로 오게 카드를 세워서, 아래쪽 투입구에 끝까지 꽂습니다.</p>
+            <p class="step-tip">"결제 중"이라고 나오는 동안에는 카드를 빼면 안 돼요. "카드를 빼 주세요"가 나오면 그때 빼고, 번호표를 받으세요.</p>
+        </div>
+    </div>
+
+    <!-- 5단계: 직접 눌러 보는 연습 키오스크 -->
+    <div class="step hidden">
+        <div class="sim" id="sim">
+            <p class="sim-guide" id="sim-guide" aria-live="polite">지금 할 일: 화면을 눌러 시작하세요.</p>
+            <div class="sim-device">
+                <div class="sim-screen" data-sim="start">
+                    <button class="sim-start glow" id="sim-start">화면을 눌러<br>주문을 시작하세요</button>
+                </div>
+
+                <div class="sim-screen hidden" data-sim="menu">
+                    <div class="sim-bar">메뉴를 고르세요</div>
+                    <div class="sim-grid">
+                        <button class="sim-item" data-item="커피" data-price="3,000">커피<small>3,000원</small></button>
+                        <button class="sim-item" data-item="라떼" data-price="4,500">라떼<small>4,500원</small></button>
+                        <button class="sim-item" data-item="녹차" data-price="4,000">녹차<small>4,000원</small></button>
+                        <button class="sim-item" data-item="빵" data-price="3,500">빵<small>3,500원</small></button>
+                    </div>
+                </div>
+
+                <div class="sim-screen hidden" data-sim="cart">
+                    <div class="sim-bar">장바구니</div>
+                    <div class="sim-line"><span id="sim-name">라떼</span><span>1개</span></div>
+                    <p class="sim-total">합계 <span id="sim-price">4,500</span>원</p>
+                    <div class="sim-actions">
+                        <button class="sim-cancel" id="sim-cancel">취소</button>
+                        <button class="sim-pay glow" id="sim-pay">결제하기</button>
+                    </div>
+                </div>
+
+                <div class="sim-screen hidden" data-sim="pay">
+                    <div class="sim-bar">결제</div>
+                    <p class="sim-done-num">카드를 아래<br>투입구에 꽂아 주세요</p>
+                    <p class="chip-tip">금색 칩이 있는 쪽을 위로 해서 끝까지 쭉 넣으세요.</p>
+                    <span class="down-arrow" aria-hidden="true">↓</span>
+                </div>
+
+                <div class="sim-screen hidden" data-sim="processing">
+                    <div class="sim-bar">결제</div>
+                    <p class="sim-done-num">결제 중입니다</p>
+                    <div class="pay-bar"><span></span></div>
+                    <p class="warn-text">카드를 빼지 마세요</p>
+                </div>
+
+                <div class="sim-screen hidden" data-sim="remove">
+                    <div class="sim-bar">결제</div>
+                    <p class="sim-done-num">결제가 완료되었습니다.<br>카드를 빼 주세요</p>
+                    <span class="down-arrow" aria-hidden="true">↓</span>
+                </div>
+
+                <div class="sim-screen hidden" data-sim="done">
+                    <div class="sim-bar">주문 완료</div>
+                    <p class="sim-done-num">주문 번호<strong>27</strong>오른쪽 아래에서<br>번호표를 받으세요</p>
+                    <button class="sim-again" id="sim-again">처음부터 다시 해 보기</button>
+                </div>
+
+                <!-- 기계 아래쪽: 카드 투입구(왼쪽) + 번호표 나오는 곳(오른쪽) -->
+                <div class="kiosk-lower">
+                    <div class="reader">
+                        <span class="part-label">카드 투입구</span>
+                        <div class="slot-wrap">
+                            <button class="card-obj" id="sim-cardobj" aria-label="신용카드. 누르면 투입구에 넣거나 뺍니다.">
+                                <span class="chip"></span>
+                                <span class="card-name">내 카드</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="printer">
+                        <span class="part-label">번호표·영수증</span>
+                        <div class="printer-wrap">
+                            <div class="ticket" id="sim-ticket">주문번호<b>27</b></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="step-body">
+            <span class="step-badge">직접 해 보기</span>
+            <p class="step-text">연습용 키오스크예요. 직접 눌러 보세요.</p>
+            <p class="step-tip">진짜 돈은 나가지 않아요. 시간 제한도 없어요. 빨간 테두리가 있는 곳이 지금 누를 곳이에요. 카드는 기계 아래 카드 그림을 누르면 꽂혀요.</p>
+        </div>
+    </div>
+
+    <div class="lesson-actions">
+        <button class="speak-btn">🔊 소리로 듣기</button>
+        <div class="nav">
+            <button class="prev-btn">◀ 이전</button>
+            <button class="next-btn">다음 ▶</button>
+        </div>
+    </div>
+    <p class="key-hint">컴퓨터에서는 키보드 ← → 화살표로도 넘길 수 있어요.</p>
+</section>
+
+<!-- ===================== 배우기 2: 카톡 사진 보내기 ===================== -->
+<section class="screen lesson hidden" id="kakao" data-title="카톡으로 사진 보내기">
+    <div class="lesson-head">
+        <button class="back-btn" data-home>◀ 처음 화면</button>
+        <div class="progress">
+            <span class="progress-label">1 / 5 단계</span>
+            <ol class="dots" aria-hidden="true"></ol>
+        </div>
+    </div>
+    <h2 class="lesson-title" tabindex="-1">카톡으로 사진 보내기</h2>
+
+    <div class="step">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="채팅 목록에서 우리 딸 대화방에 노란 형광펜과 빨간 테두리가 있는 그림">
+            <rect x="95" y="6" width="130" height="228" rx="18" fill="#1B1F3B"/>
+            <rect x="103" y="22" width="114" height="196" rx="6" fill="#FFFFFF"/>
+            <rect x="103" y="22" width="114" height="26" fill="#35C7F7"/>
+            <text x="112" y="40" font-size="13" font-weight="700">채팅</text>
+            <rect x="106" y="56" width="108" height="32" rx="6" fill="#FFE14D"/>
+            <circle cx="120" cy="72" r="10" fill="#0B5CAD"/>
+            <text x="136" y="77" font-size="13" font-weight="700">우리 딸</text>
+            <circle cx="120" cy="108" r="10" fill="#C9CFDA"/>
+            <text x="136" y="113" font-size="13">아들</text>
+            <circle cx="120" cy="144" r="10" fill="#C9CFDA"/>
+            <text x="136" y="149" font-size="13">친구 모임</text>
+            <rect class="ring" x="104" y="54" width="112" height="36" rx="7" fill="none" stroke="#C92A2A" stroke-width="4"/>
+            <line x1="22" y1="72" x2="86" y2="72" stroke="#C92A2A" stroke-width="5"/>
+            <polygon points="84,62 98,72 84,82" fill="#C92A2A"/>
+            <text x="48" y="58" text-anchor="middle" font-size="14" font-weight="700" fill="#C92A2A">여기!</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">1단계</span>
+            <p class="step-text">카카오톡을 열고, 사진을 보낼 사람의 대화방을 누릅니다.</p>
+            <p class="step-tip">노란색 말풍선 모양 앱이 카카오톡이에요. 아래쪽 말풍선 모양 메뉴를 누르면 대화방 목록이 나와요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="대화방 맨 아래 왼쪽 더하기 버튼에 빨간 동그라미가 있는 그림">
+            <rect x="95" y="6" width="130" height="228" rx="18" fill="#1B1F3B"/>
+            <rect x="103" y="22" width="114" height="196" rx="6" fill="#FFFFFF"/>
+            <rect x="103" y="22" width="114" height="26" fill="#35C7F7"/>
+            <text x="112" y="40" font-size="13" font-weight="700">우리 딸</text>
+            <rect x="110" y="60" width="74" height="24" rx="10" fill="#F3F5F9"/>
+            <text x="118" y="77" font-size="11">엄마 뭐 해?</text>
+            <rect x="150" y="94" width="60" height="24" rx="10" fill="#FFE14D"/>
+            <text x="158" y="111" font-size="11">밥 먹어~</text>
+            <rect x="103" y="188" width="114" height="30" fill="#F3F5F9"/>
+            <circle cx="118" cy="203" r="12" fill="#FFE14D"/>
+            <text x="118" y="208" text-anchor="middle" font-size="16" font-weight="700">+</text>
+            <rect x="135" y="195" width="76" height="16" rx="8" fill="#FFFFFF" stroke="#C9CFDA"/>
+            <circle class="ring" cx="118" cy="203" r="17" fill="none" stroke="#C92A2A" stroke-width="4"/>
+            <line x1="22" y1="203" x2="86" y2="203" stroke="#C92A2A" stroke-width="5"/>
+            <polygon points="84,193 98,203 84,213" fill="#C92A2A"/>
+            <text x="48" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#C92A2A">+ 버튼</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">2단계</span>
+            <p class="step-text">글 쓰는 칸 왼쪽의 "+" 버튼을 누릅니다.</p>
+            <p class="step-tip">화면 맨 아래, 왼쪽 끝에 있어요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="펼쳐진 메뉴에서 앨범 버튼에 노란 형광펜과 빨간 테두리가 있는 그림">
+            <rect x="95" y="6" width="130" height="228" rx="18" fill="#1B1F3B"/>
+            <rect x="103" y="22" width="114" height="196" rx="6" fill="#FFFFFF"/>
+            <rect x="103" y="22" width="114" height="26" fill="#35C7F7"/>
+            <text x="112" y="40" font-size="13" font-weight="700">우리 딸</text>
+            <rect x="110" y="60" width="74" height="24" rx="10" fill="#F3F5F9"/>
+            <text x="118" y="77" font-size="11">엄마 뭐 해?</text>
+            <rect x="103" y="112" width="114" height="106" fill="#F3F5F9"/>
+            <rect x="113" y="118" width="48" height="56" rx="8" fill="#FFE14D"/>
+            <rect x="122" y="124" width="30" height="30" rx="8" fill="#0B5CAD"/>
+            <text x="137" y="167" text-anchor="middle" font-size="11" font-weight="700">앨범</text>
+            <rect x="168" y="124" width="30" height="30" rx="8" fill="#C9CFDA"/>
+            <text x="183" y="167" text-anchor="middle" font-size="11">카메라</text>
+            <rect x="122" y="180" width="30" height="22" rx="8" fill="#C9CFDA"/>
+            <text x="137" y="212" text-anchor="middle" font-size="10">파일</text>
+            <rect x="168" y="180" width="30" height="22" rx="8" fill="#C9CFDA"/>
+            <text x="183" y="212" text-anchor="middle" font-size="10">연락처</text>
+            <rect class="ring" x="111" y="116" width="52" height="60" rx="9" fill="none" stroke="#C92A2A" stroke-width="4"/>
+            <line x1="22" y1="146" x2="96" y2="146" stroke="#C92A2A" stroke-width="5"/>
+            <polygon points="94,136 108,146 94,156" fill="#C92A2A"/>
+            <text x="48" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="#C92A2A">앨범</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">3단계</span>
+            <p class="step-text">"앨범"을 누르고, 보낼 사진을 손가락으로 톡 고릅니다.</p>
+            <p class="step-tip">잘못 고른 사진은 한 번 더 누르면 선택이 풀려요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="사진 하나를 고른 뒤 아래쪽 노란 전송 버튼을 화살표가 가리키는 그림">
+            <rect x="95" y="6" width="130" height="228" rx="18" fill="#1B1F3B"/>
+            <rect x="103" y="22" width="114" height="196" rx="6" fill="#FFFFFF"/>
+            <rect x="103" y="22" width="114" height="26" fill="#35C7F7"/>
+            <text x="112" y="40" font-size="13" font-weight="700">사진 고르기</text>
+            <rect x="108" y="56" width="32" height="32" fill="#E3EEFA" stroke="#0B5CAD" stroke-width="3"/>
+            <circle cx="134" cy="62" r="7" fill="#0B5CAD"/>
+            <text x="134" y="66" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">1</text>
+            <rect x="144" y="56" width="32" height="32" fill="#FFF4C2"/>
+            <rect x="180" y="56" width="32" height="32" fill="#E6F4EA"/>
+            <rect x="108" y="92" width="32" height="32" fill="#FFF4C2"/>
+            <rect x="144" y="92" width="32" height="32" fill="#E6F4EA"/>
+            <rect x="180" y="92" width="32" height="32" fill="#E3EEFA"/>
+            <rect x="110" y="172" width="100" height="34" rx="6" fill="#FFE14D" stroke="#1B1F3B"/>
+            <text x="160" y="195" text-anchor="middle" font-size="15" font-weight="700">전송</text>
+            <rect class="ring" x="104" y="166" width="112" height="46" rx="10" fill="none" stroke="#C92A2A" stroke-width="4"/>
+            <line x1="305" y1="189" x2="234" y2="189" stroke="#C92A2A" stroke-width="5"/>
+            <polygon points="236,179 222,189 236,199" fill="#C92A2A"/>
+            <text x="270" y="173" text-anchor="middle" font-size="14" font-weight="700" fill="#C92A2A">여기!</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">4단계</span>
+            <p class="step-text">"전송" 버튼을 누르면 사진이 보내집니다.</p>
+            <p class="step-tip">대화방에 내가 보낸 사진이 나타나면 성공이에요.</p>
+        </div>
+    </div>
+
+    <!-- 5단계: 직접 해 보는 카톡 사진 보내기 -->
+    <div class="step hidden">
+        <div class="sim" id="ksim">
+            <p class="sim-guide" id="ksim-guide" aria-live="polite">지금 할 일: "우리 딸" 대화방을 누르세요.</p>
+            <div class="phone">
+                <div class="phone-screen" data-ksim="list">
+                    <div class="phone-bar">채팅</div>
+                    <button class="chat-row glow" id="ksim-room"><span class="avatar me"></span>우리 딸</button>
+                    <button class="chat-row other" data-hint="이번 연습은 '우리 딸'에게 보내요. '우리 딸'을 눌러 주세요."><span class="avatar"></span>아들</button>
+                    <button class="chat-row other" data-hint="이번 연습은 '우리 딸'에게 보내요. '우리 딸'을 눌러 주세요."><span class="avatar"></span>친구 모임</button>
+                </div>
+
+                <div class="phone-screen hidden" data-ksim="room">
+                    <div class="phone-bar"><button class="mini-back" data-kback="list">◀</button>우리 딸</div>
+                    <div class="chat-log">
+                        <p class="bubble left">엄마 뭐 해?</p>
+                        <p class="bubble left">사진 보내 줘~</p>
+                    </div>
+                    <div class="phone-input">
+                        <button class="plus-btn glow" id="ksim-plus" aria-label="더하기 버튼">+</button>
+                        <span class="input-fake">메시지 입력</span>
+                    </div>
+                </div>
+
+                <div class="phone-screen hidden" data-ksim="menu">
+                    <div class="phone-bar"><button class="mini-back" data-kback="room">◀</button>우리 딸</div>
+                    <div class="chat-log">
+                        <p class="bubble left">사진 보내 줘~</p>
+                    </div>
+                    <div class="menu-grid">
+                        <button class="glow" id="ksim-album"><span class="emoji" aria-hidden="true">🖼️</span>앨범</button>
+                        <button data-hint="이번에는 찍어 둔 사진을 보내요. '앨범'을 눌러 주세요."><span class="emoji" aria-hidden="true">📷</span>카메라</button>
+                        <button data-hint="이번에는 찍어 둔 사진을 보내요. '앨범'을 눌러 주세요."><span class="emoji" aria-hidden="true">📁</span>파일</button>
+                        <button data-hint="이번에는 찍어 둔 사진을 보내요. '앨범'을 눌러 주세요."><span class="emoji" aria-hidden="true">👤</span>연락처</button>
+                    </div>
+                </div>
+
+                <div class="phone-screen hidden" data-ksim="pick">
+                    <div class="phone-bar"><button class="mini-back" data-kback="menu">◀</button>사진 고르기</div>
+                    <div class="photo-grid">
+                        <button class="photo" aria-label="꽃 사진">🌸</button>
+                        <button class="photo" aria-label="강아지 사진">🐶</button>
+                        <button class="photo" aria-label="밥상 사진">🍚</button>
+                        <button class="photo" aria-label="나무 사진">🌳</button>
+                        <button class="photo" aria-label="산 사진">⛰️</button>
+                        <button class="photo" aria-label="고양이 사진">🐱</button>
+                    </div>
+                    <button class="send-btn glow" id="ksim-send">전송</button>
+                </div>
+
+                <div class="phone-screen hidden" data-ksim="sent">
+                    <div class="phone-bar">우리 딸</div>
+                    <div class="chat-log">
+                        <p class="bubble left">사진 보내 줘~</p>
+                        <p class="bubble right photo-sent" id="ksim-sent-photo">🌸</p>
+                        <p class="bubble left">와 예쁘다! 고마워요 엄마</p>
+                    </div>
+                    <button class="again-btn" id="ksim-again">처음부터 다시 해 보기</button>
+                </div>
+            </div>
+        </div>
+        <div class="step-body">
+            <span class="step-badge">직접 해 보기</span>
+            <p class="step-text">연습용 카톡이에요. 딸에게 사진을 보내 보세요.</p>
+            <p class="step-tip">진짜로 보내지지 않아요. 빨간 테두리가 있는 곳이 지금 누를 곳이에요. 잘못 누르면 "◀"로 돌아가면 돼요.</p>
+        </div>
+    </div>
+
+    <div class="lesson-actions">
+        <button class="speak-btn">🔊 소리로 듣기</button>
+        <div class="nav">
+            <button class="prev-btn">◀ 이전</button>
+            <button class="next-btn">다음 ▶</button>
+        </div>
+    </div>
+    <p class="key-hint">컴퓨터에서는 키보드 ← → 화살표로도 넘길 수 있어요.</p>
+</section>
+
+<!-- ===================== 배우기 3: 모바일 뱅킹 ===================== -->
+<section class="screen lesson hidden" id="bank" data-title="모바일 뱅킹 안전하게">
+    <div class="lesson-head">
+        <button class="back-btn" data-home>◀ 처음 화면</button>
+        <div class="progress">
+            <span class="progress-label">1 / 5 단계</span>
+            <ol class="dots" aria-hidden="true"></ol>
+        </div>
+    </div>
+    <h2 class="lesson-title" tabindex="-1">모바일 뱅킹 안전하게</h2>
+
+    <div class="step">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="왼쪽 공식 앱 마켓에는 초록 확인 표시, 오른쪽 문자 속 링크에는 빨간 엑스 표시">
+            <rect x="18" y="26" width="132" height="188" rx="12" fill="#E6F4EA" stroke="#2B8A3E" stroke-width="4"/>
+            <circle cx="84" cy="86" r="30" fill="#2B8A3E"/>
+            <polyline points="69,86 81,98 101,74" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+            <text x="84" y="150" text-anchor="middle" font-size="14" font-weight="700">공식 앱 마켓</text>
+            <text x="84" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#2B8A3E">여기서 설치</text>
+            <rect x="170" y="26" width="132" height="188" rx="12" fill="#FDECEC" stroke="#C92A2A" stroke-width="4"/>
+            <rect x="182" y="54" width="108" height="64" rx="10" fill="#FFFFFF"/>
+            <text x="190" y="78" font-size="11">앱을 설치하세요</text>
+            <text x="190" y="100" font-size="11" fill="#0B5CAD">http://bank-app...</text>
+            <line x1="190" y1="50" x2="282" y2="124" stroke="#C92A2A" stroke-width="7"/>
+            <line x1="282" y1="50" x2="190" y2="124" stroke="#C92A2A" stroke-width="7"/>
+            <text x="236" y="150" text-anchor="middle" font-size="14" font-weight="700">문자 속 링크</text>
+            <text x="236" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#C92A2A">누르지 마세요</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">1단계</span>
+            <p class="step-text">은행 앱은 공식 앱 마켓(플레이스토어·앱스토어)에서만 설치합니다.</p>
+            <p class="step-tip">문자로 온 주소를 눌러 앱을 깔라고 하면 사기일 수 있어요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="받는 분 이름과 계좌번호에 노란 형광펜과 초록 확인 표시가 있는 그림">
+            <rect x="95" y="6" width="130" height="228" rx="18" fill="#1B1F3B"/>
+            <rect x="103" y="22" width="114" height="196" rx="6" fill="#FFFFFF"/>
+            <rect x="103" y="22" width="114" height="26" fill="#35C7F7"/>
+            <text x="112" y="40" font-size="13" font-weight="700">돈 보내기</text>
+            <rect x="106" y="58" width="108" height="72" rx="8" fill="#FFE14D"/>
+            <text x="112" y="76" font-size="11">받는 분</text>
+            <text x="112" y="98" font-size="15" font-weight="700">김순자</text>
+            <text x="112" y="122" font-size="11">농협 302-1234-56</text>
+            <circle cx="203" cy="93" r="8" fill="#2B8A3E"/>
+            <polyline points="198,93 202,97 208,89" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="203" cy="118" r="8" fill="#2B8A3E"/>
+            <polyline points="198,118 202,122 208,114" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+            <rect class="ring" x="104" y="56" width="112" height="76" rx="9" fill="none" stroke="#C92A2A" stroke-width="4"/>
+            <line x1="22" y1="94" x2="86" y2="94" stroke="#C92A2A" stroke-width="5"/>
+            <polygon points="84,84 98,94 84,104" fill="#C92A2A"/>
+            <text x="48" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#C92A2A">확인!</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">2단계</span>
+            <p class="step-text">보내기 전에 받는 분 이름과 계좌번호를 확인합니다.</p>
+            <p class="step-tip">이름이 내가 아는 사람과 다르면 멈추고 "취소"를 누르세요. 취소하면 돈은 나가지 않아요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="보낼 금액 오만 원에 노란 형광펜이 있고 옆에 돋보기가 있는 그림">
+            <circle cx="50" cy="90" r="22" fill="none" stroke="#1B1F3B" stroke-width="5"/>
+            <line x1="65" y1="106" x2="82" y2="124" stroke="#1B1F3B" stroke-width="7" stroke-linecap="round"/>
+            <text x="50" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#C92A2A">한 번 더</text>
+            <rect x="95" y="6" width="130" height="228" rx="18" fill="#1B1F3B"/>
+            <rect x="103" y="22" width="114" height="196" rx="6" fill="#FFFFFF"/>
+            <rect x="103" y="22" width="114" height="26" fill="#35C7F7"/>
+            <text x="112" y="40" font-size="13" font-weight="700">금액 확인</text>
+            <rect x="110" y="80" width="100" height="34" rx="6" fill="#FFE14D"/>
+            <text x="160" y="104" text-anchor="middle" font-size="21" font-weight="700">50,000원</text>
+            <text x="160" y="134" text-anchor="middle" font-size="11">김순자 님께 보냅니다</text>
+            <rect x="110" y="172" width="100" height="32" rx="6" fill="#0B5CAD"/>
+            <text x="160" y="193" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">보내기</text>
+            <rect class="ring" x="106" y="76" width="108" height="42" rx="8" fill="none" stroke="#C92A2A" stroke-width="4"/>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">3단계</span>
+            <p class="step-text">금액의 "0" 개수를 한 번 더 세어 봅니다.</p>
+            <p class="step-tip">5만 원과 50만 원은 0 하나 차이예요. 확인한 다음에 "보내기"를 누르세요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="전화로 비밀번호를 묻는 말풍선에 빨간 엑스, 오른쪽에 자물쇠 그림">
+            <rect x="10" y="40" width="100" height="56" rx="10" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="2"/>
+            <text x="60" y="64" text-anchor="middle" font-size="13">비밀번호</text>
+            <text x="60" y="84" text-anchor="middle" font-size="13">알려 주세요</text>
+            <line x1="14" y1="36" x2="106" y2="100" stroke="#C92A2A" stroke-width="7"/>
+            <line x1="106" y1="36" x2="14" y2="100" stroke="#C92A2A" stroke-width="7"/>
+            <rect x="120" y="18" width="80" height="204" rx="14" fill="#1B1F3B"/>
+            <rect x="127" y="32" width="66" height="176" rx="6" fill="#FFFFFF"/>
+            <text x="160" y="70" text-anchor="middle" font-size="11">모르는 번호</text>
+            <text x="160" y="92" text-anchor="middle" font-size="11">전화가 왔어요</text>
+            <circle cx="145" cy="180" r="13" fill="#C92A2A"/>
+            <circle cx="177" cy="180" r="13" fill="#2B8A3E"/>
+            <path d="M250 112 V98 A16 16 0 0 1 282 98 V112" fill="none" stroke="#1B1F3B" stroke-width="6"/>
+            <rect x="240" y="110" width="52" height="42" rx="6" fill="#FFE14D" stroke="#1B1F3B" stroke-width="3"/>
+            <text x="266" y="182" text-anchor="middle" font-size="14" font-weight="700">절대 비밀</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">4단계</span>
+            <p class="step-text">비밀번호·인증번호는 누구에게도 말하지 않습니다.</p>
+            <p class="step-tip">은행·경찰·검찰은 전화로 비밀번호를 절대 묻지 않아요.</p>
+        </div>
+    </div>
+
+    <!-- 5단계: 직접 확인해 보는 송금 연습 (확인할 화면은 아래 JS에서 바꿔 끼움) -->
+    <div class="step hidden">
+        <div class="bcheck">
+            <p class="scene">상황: 딸 <b>김순자</b>에게 <b>5만 원</b>을 보내려고 해요.</p>
+            <p class="quiz-count" id="bank-count">확인 1 / 3</p>
+            <div class="phone">
+                <div class="phone-screen">
+                    <div class="phone-bar">보내기 전 확인</div>
+                    <div class="bank-box">
+                        <p class="bank-label">받는 분</p>
+                        <p class="bank-value" id="bank-name">김순지</p>
+                    </div>
+                    <div class="bank-box">
+                        <p class="bank-label">보낼 금액</p>
+                        <p class="bank-value" id="bank-amount">50,000원</p>
+                    </div>
+                    <div class="sim-actions">
+                        <button class="sim-cancel" data-bank="cancel">취소</button>
+                        <button class="sim-pay" data-bank="send">보내기</button>
+                    </div>
+                </div>
+            </div>
+            <p class="feedback hidden" id="bank-feedback" aria-live="polite"></p>
+            <button class="quiz-next hidden" id="bank-next">다음 확인 ▶</button>
+        </div>
+        <div class="step-body">
+            <span class="step-badge">직접 확인해 보기</span>
+            <p class="step-text">이름과 금액이 맞으면 "보내기", 하나라도 다르면 "취소"를 누르세요.</p>
+            <p class="step-tip">연습이라 진짜 돈은 나가지 않아요. 틀려도 괜찮아요.</p>
+        </div>
+    </div>
+
+    <div class="lesson-actions">
+        <button class="speak-btn">🔊 소리로 듣기</button>
+        <div class="nav">
+            <button class="prev-btn">◀ 이전</button>
+            <button class="next-btn">다음 ▶</button>
+        </div>
+    </div>
+    <p class="key-hint">컴퓨터에서는 키보드 ← → 화살표로도 넘길 수 있어요.</p>
+</section>
+
+<!-- ===================== 배우기 4: 보이스피싱 ===================== -->
+<section class="screen lesson hidden" id="phishing" data-title="보이스피싱 구별하기">
+    <div class="lesson-head">
+        <button class="back-btn" data-home>◀ 처음 화면</button>
+        <div class="progress">
+            <span class="progress-label">1 / 5 단계</span>
+            <ol class="dots" aria-hidden="true"></ol>
+        </div>
+    </div>
+    <h2 class="lesson-title" tabindex="-1">보이스피싱 구별하기</h2>
+
+    <div class="step">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="문자 속 긴급, 지금 바로 라는 말에 노란 형광펜이 칠해진 그림">
+            <rect x="20" y="28" width="280" height="150" rx="14" fill="#F3F5F9" stroke="#1B1F3B" stroke-width="2"/>
+            <text x="40" y="54" font-size="12" fill="#4A5068">문자 메시지</text>
+            <rect x="36" y="74" width="48" height="22" fill="#FFE14D"/>
+            <text x="40" y="90" font-size="15">[긴급] 택배가 반송 예정입니다.</text>
+            <rect x="36" y="102" width="70" height="22" fill="#FFE14D"/>
+            <text x="40" y="118" font-size="15">지금 바로 주소를 확인하세요.</text>
+            <text x="160" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#C92A2A">급하다고 재촉하면 의심!</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">1단계</span>
+            <p class="step-text">"긴급", "지금 바로"처럼 재촉하는 말이 있으면 의심합니다.</p>
+            <p class="step-tip">사기꾼은 생각할 시간을 주지 않으려고 서두르게 만들어요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="문자 속 파란 인터넷 주소에 빨간 테두리와 금지 표시가 있는 그림">
+            <rect x="20" y="28" width="280" height="150" rx="14" fill="#F3F5F9" stroke="#1B1F3B" stroke-width="2"/>
+            <text x="40" y="54" font-size="12" fill="#4A5068">문자 메시지</text>
+            <text x="40" y="86" font-size="14">[○○은행] 보안 확인이 필요합니다.</text>
+            <text x="40" y="118" font-size="13" fill="#0B5CAD">http://secure-bank.top</text>
+            <line x1="40" y1="122" x2="198" y2="122" stroke="#0B5CAD"/>
+            <rect class="ring" x="34" y="100" width="172" height="28" rx="6" fill="none" stroke="#C92A2A" stroke-width="4"/>
+            <circle cx="256" cy="114" r="18" fill="none" stroke="#C92A2A" stroke-width="5"/>
+            <line x1="243" y1="101" x2="269" y2="127" stroke="#C92A2A" stroke-width="5"/>
+            <text x="160" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#C92A2A">모르는 주소는 누르지 않기</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">2단계</span>
+            <p class="step-text">문자 속 인터넷 주소(파란 글씨)는 누르지 않습니다.</p>
+            <p class="step-tip">누르기만 해도 나쁜 앱이 깔릴 수 있어요. 궁금하면 은행에 직접 전화하세요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="모르는 번호로 온 자녀를 사칭한 메시지에 빨간 테두리가 있는 그림">
+            <rect x="20" y="28" width="280" height="150" rx="14" fill="#F3F5F9" stroke="#1B1F3B" stroke-width="2"/>
+            <text x="40" y="54" font-size="12" fill="#4A5068">모르는 번호</text>
+            <rect x="36" y="66" width="220" height="96" rx="12" fill="#FFE14D"/>
+            <text x="50" y="92" font-size="14">엄마, 나 폰 고장 나서</text>
+            <text x="50" y="116" font-size="14">이 번호로 연락해.</text>
+            <text x="50" y="140" font-size="14" font-weight="700">급하게 돈이 필요해</text>
+            <rect class="ring" x="30" y="60" width="232" height="108" rx="14" fill="none" stroke="#C92A2A" stroke-width="4"/>
+            <text x="160" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#C92A2A">가족이라도 전화로 먼저 확인!</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">3단계</span>
+            <p class="step-text">가족이라며 돈을 부탁하면, 원래 알던 번호로 직접 전화해 봅니다.</p>
+            <p class="step-tip">"휴대폰이 고장 났다"는 말은 가장 흔한 사기 수법이에요.</p>
+        </div>
+    </div>
+
+    <div class="step hidden">
+        <svg class="illust" viewBox="0 0 320 240" role="img" aria-label="빨간 끊기 버튼 다음 화살표, 초록 다시 걸기 버튼">
+            <circle cx="80" cy="100" r="42" fill="#C92A2A"/>
+            <text x="80" y="107" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">끊기</text>
+            <text x="80" y="176" text-anchor="middle" font-size="14" font-weight="700">① 바로 끊기</text>
+            <line x1="132" y1="100" x2="180" y2="100" stroke="#1B1F3B" stroke-width="5"/>
+            <polygon points="178,90 192,100 178,110" fill="#1B1F3B"/>
+            <circle cx="240" cy="100" r="42" fill="#2B8A3E"/>
+            <text x="240" y="107" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">다시 걸기</text>
+            <text x="240" y="176" text-anchor="middle" font-size="14" font-weight="700">② 대표번호로 확인</text>
+        </svg>
+        <div class="step-body">
+            <span class="step-badge">4단계</span>
+            <p class="step-text">의심되면 바로 끊고, 그 기관의 대표번호로 직접 다시 겁니다.</p>
+            <p class="step-tip">대표번호는 통장이나 카드 뒷면에 적혀 있어요. 112(경찰)에 물어봐도 돼요.</p>
+        </div>
+    </div>
+
+    <!-- 5단계: 연습 문제 (문제는 아래 JS에서 바꿔 끼움) -->
+    <div class="step hidden">
+        <div class="quiz">
+            <p class="quiz-count" id="quiz-count">문제 1 / 3</p>
+            <div class="quiz-phone">
+                <p class="quiz-from" id="quiz-from">보낸 사람</p>
+                <p class="quiz-bubble" id="quiz-text">문자 내용</p>
+            </div>
+            <div class="quiz-choices">
+                <button class="quiz-btn" data-answer="safe">○ 안전해요</button>
+                <button class="quiz-btn" data-answer="danger">✕ 위험해요</button>
+            </div>
+            <p class="feedback hidden" id="quiz-feedback" aria-live="polite"></p>
+            <button class="quiz-next hidden" id="quiz-next">다음 문제 ▶</button>
+        </div>
+        <div class="step-body">
+            <span class="step-badge">연습 문제</span>
+            <p class="step-text">이 문자는 안전할까요, 위험할까요?</p>
+            <p class="step-tip">틀려도 괜찮아요. 왜 그런지 설명을 보고 다시 눌러 보세요.</p>
+        </div>
+    </div>
+
+    <div class="lesson-actions">
+        <button class="speak-btn">🔊 소리로 듣기</button>
+        <div class="nav">
+            <button class="prev-btn">◀ 이전</button>
+            <button class="next-btn">다음 ▶</button>
+        </div>
+    </div>
+    <p class="key-hint">컴퓨터에서는 키보드 ← → 화살표로도 넘길 수 있어요.</p>
+</section>
+
+<!-- ===================== 마친 뒤 화면 ===================== -->
+<section class="screen hidden" id="done">
+    <div class="done-wrap">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="#FFE14D" stroke="#1B1F3B" stroke-width="4"/>
+            <polyline points="34,62 52,80 88,42" fill="none" stroke="#1B1F3B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2 tabindex="-1" id="done-heading">잘하셨어요!</h2>
+        <p><b id="done-title">이 내용</b>을 끝까지 배우셨어요.</p>
+        <p>잊어버려도 괜찮아요. 언제든 다시 보시면 돼요.</p>
+        <div class="done-actions">
+            <button class="done-home" data-home>다른 것 배우기</button>
+            <button class="done-again" id="done-again">↺ 다시 처음부터 보기</button>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<script>
+    // =========================================================
+    // 0. 브라우저에 설정 저장하기 (안 되는 환경이어도 멈추지 않게 try 사용)
+    // =========================================================
+    function save(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { }
+    }
+
+    function load(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    // =========================================================
+    // 1. 화면 전환
+    // =========================================================
+    var screens = document.querySelectorAll(".screen");
+    var currentLesson = null;   // 지금 보고 있는 배우기 화면 (section 요소)
+    var currentStep = 0;        // 지금 몇 번째 단계인지 (0부터 시작)
+
+    function showScreen(id) {
+        stopVoice();
+        screens.forEach(function (screen) {
+            screen.classList.add("hidden");
+        });
+        document.querySelector("#" + id).classList.remove("hidden");
+        window.scrollTo(0, 0);
+    }
+
+    function goHome() {
+        currentLesson = null;
+        showScreen("home");
+    }
+
+    function openLesson(id) {
+        showScreen(id);
+        currentLesson = document.querySelector("#" + id);
+
+        // 단계 수만큼 진행 점(●○○)을 처음 한 번만 만들기
+        var dots = currentLesson.querySelector(".dots");
+        var steps = currentLesson.querySelectorAll(".step");
+        if (dots.children.length === 0) {
+            for (var i = 0; i < steps.length; i++) {
+                dots.appendChild(document.createElement("li"));
+            }
+        }
+
+        showStep(0);
+        currentLesson.querySelector(".lesson-title").focus();
+    }
+
+    // "처음 화면" 버튼들
+    document.querySelectorAll("[data-home]").forEach(function (btn) {
+        btn.addEventListener("click", goHome);
+    });
+
+    // 처음 화면의 주제 카드들
+    document.querySelectorAll("[data-lesson]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            openLesson(this.dataset.lesson);
+        });
+    });
+
+    // =========================================================
+    // 2. 단계 넘기기
+    // =========================================================
+    function showStep(n) {
+        var steps = currentLesson.querySelectorAll(".step");
+        var last = steps.length - 1;
+
+        if (n < 0) { n = 0; }
+        if (n > last) { n = last; }
+        currentStep = n;
+
+        steps.forEach(function (step) {
+            step.classList.add("hidden");
+        });
+        steps[n].classList.remove("hidden");
+        clearTimeout(simTimer);
+
+        // "2 / 5 단계" 글자와 진행 점 바꾸기
+        currentLesson.querySelector(".progress-label").textContent = (n + 1) + " / " + steps.length + " 단계";
+        var dots = currentLesson.querySelectorAll(".dots li");
+        dots.forEach(function (dot, i) {
+            dot.classList.remove("now");
+            dot.classList.remove("passed");
+            if (i < n) { dot.classList.add("passed"); }
+            if (i === n) { dot.classList.add("now"); }
+        });
+
+        // 첫 단계에서는 "이전"을 못 누르게, 마지막 단계에서는 "다음" 글자를 바꿈
+        currentLesson.querySelector(".prev-btn").disabled = (n === 0);
+        if (n === last) {
+            currentLesson.querySelector(".next-btn").textContent = "마치기 ✔";
+        } else {
+            currentLesson.querySelector(".next-btn").textContent = "다음 ▶";
+        }
+
+        // 연습 화면에 들어오면 처음 상태로 맞춰 둠
+        if (steps[n].querySelector("#sim")) { simReset(); }
+        if (steps[n].querySelector(".quiz")) { quizShow(0); }
+        if (steps[n].querySelector("#ksim")) { ksimReset(); }
+        if (steps[n].querySelector(".bcheck")) { bankShow(0); }
+
+        // 화면 낭독기에게 지금 단계를 알려 줌
+        document.querySelector("#announcer").textContent =
+            (n + 1) + "단계. " + steps[n].querySelector(".step-text").textContent;
+
+        stopVoice();
+    }
+
+    function nextStep() {
+        var total = currentLesson.querySelectorAll(".step").length;
+        if (currentStep === total - 1) {
+            finishLesson();
+        } else {
+            showStep(currentStep + 1);
+            window.scrollTo(0, 0);
+        }
+    }
+
+    function prevStep() {
+        showStep(currentStep - 1);
+        window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll(".next-btn").forEach(function (btn) {
+        btn.addEventListener("click", nextStep);
+    });
+
+    document.querySelectorAll(".prev-btn").forEach(function (btn) {
+        btn.addEventListener("click", prevStep);
+    });
+
+    // =========================================================
+    // 3. 마친 뒤 화면 ("잘하셨어요!")
+    // =========================================================
+    var lastLessonId = "";
+
+    function finishLesson() {
+        lastLessonId = currentLesson.id;
+        document.querySelector("#done-title").textContent = currentLesson.dataset.title;
+        showScreen("done");
+        document.querySelector("#done-heading").focus();
+    }
+
+    document.querySelector("#done-again").addEventListener("click", function () {
+        openLesson(lastLessonId);
+    });
+
+    // =========================================================
+    // 4. 소리로 듣기
+    // =========================================================
+    function stopVoice() {
+        if ("speechSynthesis" in window) {
+            speechSynthesis.cancel();
+        }
+        document.querySelectorAll(".speak-btn").forEach(function (btn) {
+            btn.classList.remove("speaking");
+        });
+    }
+
+    document.querySelectorAll(".speak-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            if (!("speechSynthesis" in window)) {
+                alert("이 기기에서는 소리로 듣기를 쓸 수 없어요.");
+                return;
+            }
+
+            var step = currentLesson.querySelectorAll(".step")[currentStep];
+            var text = step.querySelector(".step-text").textContent + " " +
+                       step.querySelector(".step-tip").textContent;
+
+            stopVoice();   // 읽던 것이 있으면 끊고 처음부터 다시 읽음
+            var voice = new SpeechSynthesisUtterance(text);
+            voice.lang = "ko-KR";
+            voice.rate = 0.85;   // 조금 천천히
+            voice.onend = stopVoice;
+
+            this.classList.add("speaking");   // 읽는 동안 버튼을 노랗게
+            speechSynthesis.speak(voice);
+        });
+    });
+
+    // =========================================================
+    // 5. 보기 설정: 글자 크기 3단계 (다음에 와도 기억)
+    // =========================================================
+    function setSize(size) {
+        document.documentElement.style.fontSize = size + "px";
+        document.querySelectorAll(".size-btn").forEach(function (btn) {
+            btn.setAttribute("aria-pressed", btn.dataset.size === size ? "true" : "false");
+        });
+        save("font-size", size);
+    }
+
+    document.querySelectorAll(".size-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            setSize(this.dataset.size);
+        });
+    });
+
+    // =========================================================
+    // 6. 키보드: ← → = 단계 넘기기
+    // =========================================================
+    document.addEventListener("keydown", function (event) {
+        if (currentLesson === null) { return; }
+        if (event.key === "ArrowRight") { nextStep(); }
+        if (event.key === "ArrowLeft") { prevStep(); }
+    });
+
+    // =========================================================
+    // 7. 연습: 키오스크
+    // =========================================================
+    var sim = document.querySelector("#sim");
+    var cardObj = document.querySelector("#sim-cardobj");
+    var simScreen = "start";   // 지금 키오스크 화면 이름
+    var simTimer = null;       // "결제 중" 기다리는 시계
+
+    function simGo(name, guide) {
+        simScreen = name;
+        document.querySelectorAll(".sim-screen").forEach(function (screen) {
+            screen.classList.add("hidden");
+        });
+        document.querySelector('.sim-screen[data-sim="' + name + '"]').classList.remove("hidden");
+        document.querySelector("#sim-guide").textContent = "지금 할 일: " + guide;
+
+        // 카드를 넣을 때, 뺄 때만 카드에 빨간 테두리
+        if (name === "pay" || name === "remove") {
+            cardObj.classList.add("glow");
+        } else {
+            cardObj.classList.remove("glow");
+        }
+    }
+
+    function simReset() {
+        clearTimeout(simTimer);           // 결제 중이었다면 시계를 멈춤
+        sim.classList.remove("card-in");  // 카드는 손에
+        sim.classList.remove("printed");  // 번호표는 기계 안에
+        simGo("start", "화면을 눌러 시작하세요.");
+    }
+
+    document.querySelector("#sim-start").addEventListener("click", function () {
+        simGo("menu", "먹고 싶은 메뉴를 하나 누르세요.");
+    });
+
+    document.querySelectorAll(".sim-item").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            document.querySelector("#sim-name").textContent = this.dataset.item;
+            document.querySelector("#sim-price").textContent = this.dataset.price;
+            simGo("cart", "맞게 골랐으면 노란 \"결제하기\"를 누르세요. 다시 고르려면 \"취소\"를 누르세요.");
+        });
+    });
+
+    document.querySelector("#sim-cancel").addEventListener("click", function () {
+        simGo("menu", "괜찮아요! 메뉴를 다시 골라 보세요.");
+    });
+
+    document.querySelector("#sim-pay").addEventListener("click", function () {
+        simGo("pay", "기계 아래 왼쪽의 카드를 눌러서 투입구에 꽂으세요.");
+    });
+
+    // 카드를 누르면: 지금 화면에 따라 다르게 반응
+    cardObj.addEventListener("click", function () {
+        if (simScreen === "pay") {
+            // 1) 카드 꽂기 → 2.5초 동안 결제 중
+            sim.classList.add("card-in");
+            simGo("processing", "결제 중이에요. 카드를 그대로 두고 기다려 주세요.");
+            simTimer = setTimeout(function () {
+                simGo("remove", "결제가 끝났어요. 카드를 눌러서 빼 주세요.");
+            }, 2500);
+        } else if (simScreen === "processing") {
+            // 결제 중에 빼려고 하면: 막고 안내
+            document.querySelector("#sim-guide").textContent =
+                "잠깐요! 아직 빼면 안 돼요. \"카드를 빼 주세요\"가 나올 때까지 기다려 주세요.";
+        } else if (simScreen === "remove") {
+            // 2) 카드 빼기 → 번호표가 나옴
+            sim.classList.remove("card-in");
+            sim.classList.add("printed");
+            simGo("done", "잘하셨어요! 오른쪽 아래로 나온 번호표를 받으세요. 그다음 아래 \"마치기\"를 누르세요.");
+        } else if (simScreen === "done") {
+            document.querySelector("#sim-guide").textContent = "지금 할 일: 카드는 이미 빼셨어요. 번호표를 받으면 끝이에요.";
+        } else {
+            document.querySelector("#sim-guide").textContent =
+                "괜찮아요! 아직 카드를 넣을 때가 아니에요. 먼저 메뉴를 고르고 \"결제하기\"를 눌러 주세요.";
+        }
+    });
+
+    document.querySelector("#sim-again").addEventListener("click", simReset);
+
+    // =========================================================
+    // 8. 연습: 카톡으로 사진 보내기
+    // =========================================================
+    var pickedPhoto = "";
+
+    function ksimGo(name, guide) {
+        document.querySelectorAll("[data-ksim]").forEach(function (screen) {
+            screen.classList.add("hidden");
+        });
+        document.querySelector('[data-ksim="' + name + '"]').classList.remove("hidden");
+        document.querySelector("#ksim-guide").textContent = "지금 할 일: " + guide;
+    }
+
+    function ksimReset() {
+        pickedPhoto = "";
+        document.querySelectorAll(".photo").forEach(function (photo) {
+            photo.classList.remove("picked");
+        });
+        ksimGo("list", "\"우리 딸\" 대화방을 누르세요.");
+    }
+
+    // 정해진 곳이 아닌 버튼을 누르면: 혼내지 않고 다시 안내만
+    document.querySelectorAll("#ksim [data-hint]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            document.querySelector("#ksim-guide").textContent = "괜찮아요! " + this.dataset.hint;
+        });
+    });
+
+    // ◀ 버튼: 한 화면 뒤로
+    var kGuides = {
+        list: "\"우리 딸\" 대화방을 누르세요.",
+        room: "글 쓰는 칸 왼쪽의 노란 \"+\" 버튼을 누르세요.",
+        menu: "\"앨범\"을 누르세요."
+    };
+    document.querySelectorAll("[data-kback]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            ksimGo(this.dataset.kback, kGuides[this.dataset.kback]);
+        });
+    });
+
+    document.querySelector("#ksim-room").addEventListener("click", function () {
+        ksimGo("room", kGuides.room);
+    });
+
+    document.querySelector("#ksim-plus").addEventListener("click", function () {
+        ksimGo("menu", kGuides.menu);
+    });
+
+    document.querySelector("#ksim-album").addEventListener("click", function () {
+        ksimGo("pick", "보낼 사진을 하나 누르세요.");
+    });
+
+    document.querySelectorAll(".photo").forEach(function (photo) {
+        photo.addEventListener("click", function () {
+            document.querySelectorAll(".photo").forEach(function (other) {
+                other.classList.remove("picked");
+            });
+            this.classList.add("picked");
+            pickedPhoto = this.textContent;
+            document.querySelector("#ksim-guide").textContent = "지금 할 일: 좋아요! 이제 아래 노란 \"전송\"을 누르세요.";
+        });
+    });
+
+    document.querySelector("#ksim-send").addEventListener("click", function () {
+        if (pickedPhoto === "") {
+            document.querySelector("#ksim-guide").textContent = "괜찮아요! 먼저 위에서 사진을 하나 눌러 주세요.";
+            return;
+        }
+        document.querySelector("#ksim-sent-photo").textContent = pickedPhoto;
+        ksimGo("sent", "잘하셨어요! 사진이 보내졌어요. 아래 \"마치기\"를 누르세요.");
+    });
+
+    document.querySelector("#ksim-again").addEventListener("click", ksimReset);
+
+    // =========================================================
+    // 9. 연습: 보이스피싱 문제
+    // =========================================================
+    var quiz = [
+        {
+            from: "모르는 번호",
+            text: "[○○공단] 환급금 38,000원이 있습니다. 오늘까지 신청하세요. http://refund-now.kr",
+            answer: "danger",
+            why: "\"오늘까지\"라고 재촉하고, 모르는 인터넷 주소가 들어 있어요."
+        },
+        {
+            from: "우리 딸 (저장된 번호)",
+            text: "엄마 오늘 저녁 7시에 갈게요. 뭐 사 갈까요?",
+            answer: "safe",
+            why: "원래 저장된 가족 번호이고, 돈이나 주소 누르기를 부탁하지 않아요."
+        },
+        {
+            from: "모르는 번호",
+            text: "엄마 나 폰 고장 나서 이 번호로 연락해. 급하게 돈 좀 보내 줘.",
+            answer: "danger",
+            why: "모르는 번호로 가족이라며 돈을 부탁해요. 원래 알던 번호로 꼭 전화해서 확인하세요."
+        }
+    ];
+    var quizIndex = 0;
+
+    function quizShow(i) {
+        quizIndex = i;
+        document.querySelector("#quiz-count").textContent = "문제 " + (i + 1) + " / " + quiz.length;
+        document.querySelector("#quiz-from").textContent = quiz[i].from;
+        document.querySelector("#quiz-text").textContent = quiz[i].text;
+        document.querySelector("#quiz-feedback").classList.add("hidden");
+        document.querySelector("#quiz-next").classList.add("hidden");
+    }
+
+    document.querySelectorAll(".quiz-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var feedback = document.querySelector("#quiz-feedback");
+            var item = quiz[quizIndex];
+            feedback.classList.remove("hidden", "good", "retry");
+
+            if (this.dataset.answer === item.answer) {
+                feedback.classList.add("good");
+                feedback.textContent = "맞아요! " + item.why;
+                if (quizIndex < quiz.length - 1) {
+                    document.querySelector("#quiz-next").classList.remove("hidden");
+                } else {
+                    feedback.textContent += " 문제를 다 푸셨어요. 아래 \"마치기\"를 누르세요.";
+                }
+            } else {
+                feedback.classList.add("retry");
+                feedback.textContent = "다시 한번 볼까요? " + item.why;
+            }
+        });
+    });
+
+    document.querySelector("#quiz-next").addEventListener("click", function () {
+        quizShow(quizIndex + 1);
+    });
+
+
+    // =========================================================
+    // 10. 연습: 보내기 전에 이름과 금액 확인하기
+    // =========================================================
+    var bankChecks = [
+        {
+            name: "김순지",
+            amount: "50,000원",
+            answer: "cancel",
+            why: "이름이 \"김순자\"가 아니라 \"김순지\"예요. 한 글자라도 다르면 취소하세요."
+        },
+        {
+            name: "김순자",
+            amount: "500,000원",
+            answer: "cancel",
+            why: "금액이 50만 원이에요. 5만 원보다 0이 하나 더 있어요."
+        },
+        {
+            name: "김순자",
+            amount: "50,000원",
+            answer: "send",
+            why: "이름도 금액도 모두 맞아요. 이럴 때 \"보내기\"를 누르면 돼요."
+        }
+    ];
+    var bankIndex = 0;
+
+    function bankShow(i) {
+        bankIndex = i;
+        document.querySelector("#bank-count").textContent = "확인 " + (i + 1) + " / " + bankChecks.length;
+        document.querySelector("#bank-name").textContent = bankChecks[i].name;
+        document.querySelector("#bank-amount").textContent = bankChecks[i].amount;
+        document.querySelector("#bank-feedback").classList.add("hidden");
+        document.querySelector("#bank-next").classList.add("hidden");
+    }
+
+    document.querySelectorAll("[data-bank]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var feedback = document.querySelector("#bank-feedback");
+            var item = bankChecks[bankIndex];
+            feedback.classList.remove("hidden", "good", "retry");
+
+            if (this.dataset.bank === item.answer) {
+                feedback.classList.add("good");
+                feedback.textContent = "맞아요! " + item.why;
+                if (bankIndex < bankChecks.length - 1) {
+                    document.querySelector("#bank-next").classList.remove("hidden");
+                } else {
+                    feedback.textContent += " 연습을 다 하셨어요. 아래 \"마치기\"를 누르세요.";
+                }
+            } else if (item.answer === "cancel") {
+                feedback.classList.add("retry");
+                feedback.textContent = "잠깐요! " + item.why + " 연습이라 돈은 나가지 않았어요. \"취소\"를 눌러 보세요.";
+            } else {
+                feedback.classList.add("retry");
+                feedback.textContent = "다시 볼까요? " + item.why;
+            }
+        });
+    });
+
+    document.querySelector("#bank-next").addEventListener("click", function () {
+        bankShow(bankIndex + 1);
+    });
+
+    // =========================================================
+    // 11. 처음 열었을 때: 저장된 글자 크기 불러오기
+    // =========================================================
+    setSize(load("font-size") || "18");
+</script>
+
+</body>
+</html>
